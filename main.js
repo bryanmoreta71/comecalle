@@ -303,7 +303,7 @@ if (window.gsap && window.ScrollTrigger && !reduced) {
   const spread = { "bun-top": -95, onion: -70, bacon: -45, cheese: -20, patty: 10, "bun-bottom": 45 };
   const isMobile = matchMedia("(max-width: 960px)").matches;
 
-  const k2 = isMobile ? .45 : .6; // cuánto se separan las capas
+  const k2 = isMobile ? .3 : .6; // cuánto se separan las capas
   gsap.set(".sp-raw", { opacity: 0, y: -220, scale: .8 });
   gsap.set(steps.slice(1), { opacity: 0 });
 
@@ -316,7 +316,7 @@ if (window.gsap && window.ScrollTrigger && !reduced) {
 
   const tl = gsap.timeline({
     defaults: { ease: "power2.out" },
-    scrollTrigger: { trigger: story, start: "top top", end: isMobile ? "+=2600" : "+=3600", pin: true, scrub: 1, anticipatePin: 1 },
+    scrollTrigger: { trigger: story, start: "top top", end: isMobile ? "+=1600" : "+=2400", pin: true, scrub: .4, anticipatePin: 1 },
   });
 
   // 1 · PRIMERO, EL FUEGO: la carne cruda cae y pasa a la plancha
