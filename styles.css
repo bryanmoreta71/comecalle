@@ -324,6 +324,10 @@ html.lenis, html.lenis body { height: auto; }
   .story-art { position: absolute; inset: 0; height: auto; z-index: 1; }
   .ingredients { position: absolute; z-index: 3; left: 1.1rem; right: 1.1rem; bottom: 5.6rem; margin: 0; justify-content: center; }
   .price-pop { top: auto; bottom: calc(50% - 21svh); right: 5%; font-size: 1.3rem; }
+  /* móvil: solo el titular arriba; los ingredientes se cuentan cayendo, sin chips ni párrafo */
+  .story-title { font-size: 10vw; }
+  .story-kicker { margin-bottom: .6rem; }
+  .story-step p, .ingredients { display: none; }
   .this-is { grid-template-columns: 1fr; }
   .this-is-media { max-width: 300px; margin: 0 auto; }
 }
