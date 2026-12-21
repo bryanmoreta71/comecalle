@@ -344,21 +344,34 @@ if (window.gsap && window.ScrollTrigger && !reduced) {
     .to(layers, { yPercent: 0, duration: .6, ease: "power4.inOut" }, 6.3);
   // la misma hamburguesa recibe mordiscos (máscara) hasta que no queda nada
   const stack = $(".stack");
-  const edge = { r: "100% - 50px", l: "50px" };
-  // cada mordisco es una columna de círculos que avanza del borde derecho hacia la izquierda
-  const ROWS = ["12%", "37%", "62%", "87%"];
-  const bites = [["r", "6%"], ["r", "-14%"], ["r", "-34%"], ["r", "-54%"], ["l", "4%"]]
-    .map(([side, x]) => [side, ROWS.map(() => x), ROWS, .25]);
-  const MASK = bites.flatMap(([side, xs, ys], n) => xs.map((x, j) =>
-    `radial-gradient(circle at calc(${edge[side]} + ${x}) ${ys[j]}, #0000 var(--b${n}), #000 calc(var(--b${n}) + 1px))`)).join(", ");
-  const w = () => stack.offsetWidth - 100;
-  tl.set(stack, Object.assign({ maskImage: MASK, webkitMaskImage: MASK }, ...bites.map((_, n) => ({ [`--b${n}`]: "0px" }))), 7.1);
-  bites.forEach(([, , , r], n) => {
-    const at = 7.1 + n * .4;
-    tl.to(stack, { [`--b${n}`]: () => w() * r + "px", duration: .25, ease: "back.out(2)" }, at)
-      .fromTo(stack, { scale: .96 }, { scale: 1, duration: .2, ease: "power2.out", immediateRender: false }, at);
+  // cada mordisco: un círculo grande con dientes alrededor, en un punto distinto de la hamburguesa
+  // [centro x, centro y (fracción del contenido), radio (fracción del ancho), giro al morder]
+  const bites = [
+    [1, .05, .3, 4],      // esquina superior derecha
+    [0, .08, .3, -4],     // esquina superior izquierda
+    [-.02, .92, .3, -3],  // esquina inferior izquierda
+    [1.02, .88, .3, 3],   // esquina inferior derecha
+    [1.08, .48, .38, 2],   // el medio, de lado
+    [.3, .5, .75, -2],     // el último pedacito
+  ];
+  // shortcut: la máscara se calcula en px al llegar al mordisco; si cambia el tamaño de pantalla a mitad, recargar
+  const biteMask = () => {
+    const cw = stack.offsetWidth - 100, ch = stack.offsetHeight - 120, cx = 50 + cw / 2, cy = 40 + ch / 2;
+    const g = (x, y, r, n) => `radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, #0000 calc(var(--b${n}) * ${r.toFixed(1)}px), #000 calc(var(--b${n}) * ${r.toFixed(1)}px + 1px))`;
+    return bites.flatMap(([fx, fy, fr], n) => {
+      const x = 50 + fx * cw, y = 40 + fy * ch, R = fr * cw;
+      const toCenter = Math.atan2(cy - y, cx - x);
+      const teeth = [-.9, -.45, 0, .45, .9].map((d) => g(x + Math.cos(toCenter + d) * R, y + Math.sin(toCenter + d) * R, R * .26, n));
+      return [g(x, y, R, n), ...teeth];
+    }).join(", ");
+  };
+  tl.set(stack, Object.assign({ maskImage: biteMask, webkitMaskImage: biteMask }, ...bites.map((_, n) => ({ [`--b${n}`]: 0 }))), 7.1);
+  bites.forEach(([, , , rot], n) => {
+    const at = 7.1 + n * .3;
+    tl.to(stack, { [`--b${n}`]: 1, duration: .22, ease: "back.out(2)" }, at)
+      .fromTo(stack, { scale: .95, rotation: rot }, { scale: 1, rotation: 0, duration: .25, ease: "power2.out", immediateRender: false }, at);
   });
-  tl.to(stack, { opacity: 0, duration: .15 }, 8.85); // las migas y la sombra se van con el último bocado
+  tl.to(stack, { opacity: 0, duration: .15 }, 8.75); // las migas y la sombra se van con el último bocado
   // ¡plum! aparece la Smoke96 lista y mordida
   tl.fromTo(".fs-bitten", { opacity: 0, scale: .4, rotation: -10 },
     { opacity: 1, scale: 1, rotation: 0, duration: .45, ease: "back.out(2.2)" }, 9)
