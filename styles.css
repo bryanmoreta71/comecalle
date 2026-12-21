@@ -357,10 +357,12 @@ html.lenis, html.lenis body { height: auto; }
 .stack .layer[data-l="cheese"] { z-index: 3; margin-top: -22%; }
 .stack .layer[data-l="patty"] { z-index: 2; width: 92%; margin-top: -24%; }
 .stack .layer[data-l="bun-bottom"] { z-index: 1; margin-top: -22%; }
+.fs-bitten { position: absolute; left: 50%; top: 50%; width: min(90%, 56vh); translate: -50% -50%; opacity: 0; z-index: 7; filter: drop-shadow(0 30px 34px rgba(60, 30, 0, .3)); }
 /* margen invisible para que la máscara de la mordida no corte las sombras */
 .stack { mask-composite: intersect; -webkit-mask-composite: source-in; box-sizing: content-box; padding: 40px 50px 80px; margin: -40px -50px -80px; }
 @media (max-width: 960px) {
   .stack { width: min(74%, 34svh); }
+  .fs-bitten { width: min(83%, 38svh); }
   .sp { width: min(100%, 52svh); }
 }
 @media (prefers-reduced-motion: reduce) {

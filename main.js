@@ -316,7 +316,7 @@ if (window.gsap && window.ScrollTrigger && !reduced) {
 
   const tl = gsap.timeline({
     defaults: { ease: "power2.out" },
-    scrollTrigger: { trigger: story, start: "top top", end: isMobile ? "+=1100" : "+=1700", pin: true, scrub: .3, anticipatePin: 1 },
+    scrollTrigger: { trigger: story, start: "top top", end: isMobile ? "+=1400" : "+=2200", pin: true, scrub: .3, anticipatePin: 1 },
   });
 
   // 1 · PRIMERO, EL FUEGO: la carne cruda cae y pasa a la plancha
@@ -342,13 +342,27 @@ if (window.gsap && window.ScrollTrigger && !reduced) {
   tl.fromTo(layers, { opacity: 0, yPercent: (i) => spread[order[i]] * k2 * 1.25 },
     { opacity: 1, yPercent: (i) => spread[order[i]] * k2, duration: .5 }, 5.3)
     .to(layers, { yPercent: 0, duration: .6, ease: "power4.inOut" }, 6.3);
-  // la misma hamburguesa recibe la mordida: se recorta con una máscara, sin cambiar de foto
+  // la misma hamburguesa recibe mordiscos (máscara) hasta que no queda nada
   const stack = $(".stack");
-  const hole = (x, y) => `radial-gradient(circle at calc(100% - 50px + ${x}) ${y}, #0000 var(--bite), #000 calc(var(--bite) + 1px))`;
-  const BITE = [hole("4%", "26%"), hole("-3%", "40%"), hole("4%", "54%")].join(", ");
-  tl.set(stack, { maskImage: BITE, webkitMaskImage: BITE, "--bite": "0px" }, 7.1)
-    .to(stack, { "--bite": () => (stack.offsetWidth - 100) * .14 + "px", duration: .3, ease: "back.out(2)" }, 7.1)
-    .to(".price-pop", { scale: 1, rotation: -6, duration: .4, ease: "back.out(2)" }, 7.3)
+  const edge = { r: "100% - 50px", l: "50px" };
+  // cada mordisco es una columna de círculos que avanza del borde derecho hacia la izquierda
+  const ROWS = ["12%", "37%", "62%", "87%"];
+  const bites = [["r", "6%"], ["r", "-14%"], ["r", "-34%"], ["r", "-54%"], ["l", "4%"]]
+    .map(([side, x]) => [side, ROWS.map(() => x), ROWS, .25]);
+  const MASK = bites.flatMap(([side, xs, ys], n) => xs.map((x, j) =>
+    `radial-gradient(circle at calc(${edge[side]} + ${x}) ${ys[j]}, #0000 var(--b${n}), #000 calc(var(--b${n}) + 1px))`)).join(", ");
+  const w = () => stack.offsetWidth - 100;
+  tl.set(stack, Object.assign({ maskImage: MASK, webkitMaskImage: MASK }, ...bites.map((_, n) => ({ [`--b${n}`]: "0px" }))), 7.1);
+  bites.forEach(([, , , r], n) => {
+    const at = 7.1 + n * .4;
+    tl.to(stack, { [`--b${n}`]: () => w() * r + "px", duration: .25, ease: "back.out(2)" }, at)
+      .fromTo(stack, { scale: .96 }, { scale: 1, duration: .2, ease: "power2.out", immediateRender: false }, at);
+  });
+  tl.to(stack, { opacity: 0, duration: .15 }, 8.85); // las migas y la sombra se van con el último bocado
+  // ¡plum! aparece la Smoke96 lista y mordida
+  tl.fromTo(".fs-bitten", { opacity: 0, scale: .4, rotation: -10 },
+    { opacity: 1, scale: 1, rotation: 0, duration: .45, ease: "back.out(2.2)" }, 9)
+    .to(".price-pop", { scale: 1, rotation: -6, duration: .4, ease: "back.out(2)" }, 9.3)
     .to({}, { duration: .6 }); // pausa antes de soltar el pin
 
   // ingredientes encendidos según el progreso (también al rebobinar)
