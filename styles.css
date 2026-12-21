@@ -328,6 +328,8 @@ html.lenis, html.lenis body { height: auto; }
   .story-title { font-size: 10vw; }
   .story-kicker { margin-bottom: .6rem; }
   .story-step p, .ingredients { display: none; }
+  /* el drop-shadow se recalcula en cada cuadro y traba el scroll en celulares */
+  .stack .layer { filter: none; }
   .this-is { grid-template-columns: 1fr; }
   .this-is-media { max-width: 300px; margin: 0 auto; }
 }

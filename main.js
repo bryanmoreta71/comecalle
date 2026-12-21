@@ -301,7 +301,9 @@ if (window.gsap && window.ScrollTrigger && !reduced) {
   const order = ["bun-bottom", "patty", "cheese", "bacon", "onion", "bun-top"];
   const isMobile = matchMedia("(max-width: 960px)").matches;
 
-  const DROP = 5.3; // momento en que empieza a caer la primera capa
+  // separación (en % de su alto) de cada capa cuando flota desarmada
+  const spread = { "bun-top": -95, onion: -70, bacon: -45, cheese: -20, patty: 10, "bun-bottom": 45 };
+  const k2 = isMobile ? .75 : 1; // cuánto se separan las capas
   gsap.set(".sp-raw", { opacity: 0, y: -220, scale: .8 });
   gsap.set(steps.slice(1), { opacity: 0 });
 
@@ -333,26 +335,26 @@ if (window.gsap && window.ScrollTrigger && !reduced) {
     .to([".stage-photos", ".story-art .glow"], { opacity: 0, duration: .3 }, 4.6)
     .to(".cheese-curtain", { opacity: 0, duration: .3 }, 5);
 
-  // 3 · CAPA POR CAPA: cada ingrediente cae del cielo y aterriza sobre el anterior
+  // 3 · CAPA POR CAPA: la hamburguesa aparece desarmada y todas las capas se cierran a la vez
   showStep(tl, 2, 5);
   tl.to(".ingredients", { opacity: 1, duration: .3 }, 5.2);
-  order.forEach((k, i) => {
-    tl.fromTo(L(k), { opacity: 0, y: () => -innerHeight, rotation: i % 2 ? 8 : -8 },
-      { opacity: 1, y: 0, rotation: 0, duration: .5, ease: "back.out(1.6)" }, DROP + i * .3);
-  });
+  const layers = order.map(L);
+  tl.fromTo(layers, { opacity: 0, yPercent: (i) => spread[order[i]] * k2 * 1.25 },
+    { opacity: 1, yPercent: (i) => spread[order[i]] * k2, duration: .5 }, 5.3)
+    .to(layers, { yPercent: 0, duration: .6, ease: "power4.inOut" }, 6.3);
   // la foto real armada reemplaza a las capas, y luego llega la mordida
-  tl.to(".fs-burger", { opacity: 1, duration: .4 }, 7.4)
-    .to(".stack .layer", { opacity: 0, duration: .3 }, 7.6)
-    .to(".fs-bitten", { opacity: 1, duration: .4 }, 8)
-    .to(".fs-burger", { opacity: 0, duration: .3 }, 8.2)
-    .to(".price-pop", { scale: 1, rotation: -6, duration: .4, ease: "back.out(2)" }, 8.2)
+  tl.to(".fs-burger", { opacity: 1, duration: .3 }, 6.8)
+    .to(layers, { opacity: 0, duration: .3 }, 7)
+    .to(".fs-bitten", { opacity: 1, duration: .4 }, 7.4)
+    .to(".fs-burger", { opacity: 0, duration: .3 }, 7.6)
+    .to(".price-pop", { scale: 1, rotation: -6, duration: .4, ease: "back.out(2)" }, 7.6)
     .to({}, { duration: .6 }); // pausa antes de soltar el pin
 
   // ingredientes encendidos según el progreso (también al rebobinar)
   tl.eventCallback("onUpdate", () => {
     const t = tl.time();
     $$(".ingredients li").forEach((li) => {
-      li.classList.toggle("on", t >= DROP + order.indexOf(li.dataset.l) * .3 + .4);
+      li.classList.toggle("on", t >= 6.5);
     });
   });
 
