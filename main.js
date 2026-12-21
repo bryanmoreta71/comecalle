@@ -65,8 +65,10 @@ document.readyState === "complete" ? done() : addEventListener("load", done);
 setTimeout(() => document.body.classList.remove("is-loading"), 2500); // por si un recurso tarda
 
 // ===== Datos en la página =====
-const waUrl = `https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(NEGOCIO.mensaje)}`;
-$$("[data-wa]").forEach((a) => { a.href = waUrl; a.target = "_blank"; a.rel = "noopener"; });
+$$("[data-wa]").forEach((a) => {
+  a.href = `https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(a.dataset.waMsg || NEGOCIO.mensaje)}`;
+  a.target = "_blank"; a.rel = "noopener";
+});
 $$("[data-field]").forEach((el) => { el.textContent = NEGOCIO[el.dataset.field]; });
 $("#maps-link").href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(NEGOCIO.mapaQuery)}`;
 $("#map").src = `https://www.google.com/maps?q=${encodeURIComponent(NEGOCIO.mapaQuery)}&output=embed`;
@@ -74,7 +76,8 @@ $("#year").textContent = new Date().getFullYear();
 
 // ===== Menú =====
 const tabs = $("#tabs"), panel = $("#menu-panel");
-tabs.innerHTML = MENU.map((c, i) => `<button class="tab" role="tab" aria-selected="${i === 0}" data-i="${i}">${esc(c.cat)}</button>`).join("");
+tabs.innerHTML = MENU.map((c, i) => `<button class="tab" role="tab" aria-selected="${i === 0}" data-i="${i}">${i === 0 ? '<span class="tab-pill"></span>' : ""}${esc(c.cat)}</button>`).join("");
+const pill = $(".tab-pill", tabs);
 
 function renderMenu(i) {
   const c = MENU[i];
@@ -94,8 +97,14 @@ function renderMenu(i) {
 tabs.addEventListener("click", (e) => {
   const b = e.target.closest(".tab");
   if (!b) return;
-  $$(".tab", tabs).forEach((t) => t.setAttribute("aria-selected", t === b));
-  renderMenu(+b.dataset.i);
+  if (b.getAttribute("aria-selected") === "true") return;
+  // crossfade del contenido + la pastilla viaja a la pestaña nueva
+  const update = () => {
+    $$(".tab", tabs).forEach((t) => t.setAttribute("aria-selected", t === b));
+    b.prepend(pill);
+    renderMenu(+b.dataset.i);
+  };
+  document.startViewTransition && !reduced ? document.startViewTransition(update) : update();
 });
 renderMenu(0);
 
@@ -228,3 +237,135 @@ const vio = new IntersectionObserver((entries) => {
 $$(".reel video").forEach((v) => vio.observe(v));
 const heroVideo = $(".hero-video");
 if (reduced) { heroVideo.removeAttribute("autoplay"); heroVideo.pause(); }
+
+// ===== Magnification: las pestañas crecen bajo el cursor (campana gaussiana) =====
+if (finePointer && !reduced) {
+  const MAX = 1.22, SIGMA = 90;
+  tabs.addEventListener("pointermove", (e) => {
+    $$(".tab", tabs).forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const d = e.clientX - (r.left + r.width / 2);
+      el.style.transform = `scale(${1 + (MAX - 1) * Math.exp(-(d * d) / (2 * SIGMA * SIGMA))})`;
+    });
+  });
+  tabs.addEventListener("pointerleave", () => $$(".tab", tabs).forEach((el) => (el.style.transform = "")));
+}
+
+// ===== Shared element: el video de la tarjeta crece hasta el visor =====
+const lb = $("#lightbox"), lbVideo = $("video", lb);
+let openedFrom = null;
+const vt = (fn) => (document.startViewTransition && !reduced ? document.startViewTransition(fn) : fn());
+$$("[data-open-video]").forEach((fig) => fig.addEventListener("click", () => {
+  const src = $("video", fig);
+  src.style.viewTransitionName = "shared-video";
+  vt(() => {
+    src.style.viewTransitionName = "";
+    lbVideo.src = fig.dataset.openVideo;
+    lbVideo.poster = src.poster;
+    lb.showModal();
+    lbVideo.play().catch(() => {});
+  });
+  openedFrom = src;
+}));
+function closeLb() {
+  if (!lb.open) return;
+  const t = vt(() => {
+    lb.close();
+    lbVideo.pause();
+    if (openedFrom) openedFrom.style.viewTransitionName = "shared-video";
+  });
+  // suelta el nombre al terminar (o si la transición se cancela), para que otra tarjeta pueda usarlo
+  const clear = () => { if (openedFrom) openedFrom.style.viewTransitionName = ""; };
+  t?.finished ? t.finished.finally(clear) : clear();
+}
+$(".lb-close", lb).addEventListener("click", closeLb);
+lb.addEventListener("click", (e) => { if (e.target === lb) closeLb(); });
+lb.addEventListener("cancel", (e) => { e.preventDefault(); closeLb(); });
+
+// ===== Historia Smoke96 (estilo Braveros): se cocina con el scroll =====
+if (window.gsap && window.ScrollTrigger && !reduced) {
+  gsap.registerPlugin(ScrollTrigger);
+
+  // scroll suave: Lenis mueve el scroll nativo, así los demás efectos siguen funcionando
+  if (window.Lenis) {
+    const lenis = new Lenis({ anchors: true });
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+
+  const story = $(".story");
+  const L = (name) => $(`.burger .layer[data-l="${name}"]`);
+  const steps = $$(".story-step");
+  const others = ["bun-bottom", "bbq", "cheese", "bacon", "onion", "bun-top"];
+  // posición desarmada (flotando) de cada capa
+  const spread = { "bun-top": [-150, -6], onion: [-105, 4], bacon: [-70, -3], cheese: [-36, 2], patty: [0, 0], bbq: [34, -2], "bun-bottom": [70, 3] };
+  const isMobile = matchMedia("(max-width: 960px)").matches;
+
+  gsap.set(others.map(L), { opacity: 0 });
+  gsap.set(L("cheese"), { y: -260, rotation: -8, opacity: 0 });
+  gsap.set(L("patty"), { y: -380 });
+  gsap.set(".bite-holes circle", { scale: 0 });
+  gsap.set(steps.slice(1), { opacity: 0 });
+
+  // titulares: entran palabra por palabra (40px + fundido)
+  const showStep = (tl, i, at) => {
+    tl.to(steps[i - 1], { opacity: 0, y: -30, duration: .5 }, at)
+      .fromTo(steps[i], { opacity: 0 }, { opacity: 1, duration: .01 }, at + .3)
+      .from($$(".story-title span", steps[i]), { y: 40, opacity: 0, stagger: .12, duration: .6 }, at + .3)
+      .from($("p", steps[i]), { y: 20, opacity: 0, duration: .5 }, at + .5);
+  };
+
+  const tl = gsap.timeline({
+    defaults: { ease: "power2.out" },
+    scrollTrigger: { trigger: story, start: "top top", end: isMobile ? "+=2600" : "+=3600", pin: true, scrub: 1, anticipatePin: 1 },
+  });
+
+  // 1 · PRIMERO, EL FUEGO: la bola cae, se aplasta y se dora
+  tl.to(".story-art .glow", { opacity: 1, duration: .6 }, 0)
+    .to(L("patty"), { y: 0, ease: "bounce.out", duration: 1 }, 0)
+    .to([".burger .raw", ".burger .raw-marble"], { scaleY: .34, scaleX: 1.9, transformOrigin: "50% 100%", duration: .7, ease: "power3.inOut" }, 1)
+    .to([".burger .raw", ".burger .raw-marble"], { opacity: 0, duration: .5 }, 1.4)
+    .fromTo(".burger .cooked", { opacity: 0, scaleX: .85 }, { opacity: 1, scaleX: 1, duration: .6 }, 1.35)
+    .to(".burger .smoke", { opacity: .5, y: -40, duration: 1 }, 1.4)
+    .to(".burger .smoke", { opacity: 0, y: -90, duration: .6 }, 2.4);
+
+  // 2 · QUESO QUE CHORREA: cae el cheddar y una cortina de queso pinta todo de amarillo
+  showStep(tl, 1, 2.2);
+  tl.to(L("cheese"), { opacity: 1, duration: .2 }, 2.5)
+    .to(L("cheese"), { y: 0, rotation: 0, duration: .8, ease: "power3.in" }, 2.5)
+    .fromTo(L("cheese"), { scaleY: 1 }, { scaleY: 1.12, transformOrigin: "50% 0%", duration: .5 }, 3.3)
+    .to(".cheese-curtain", { scaleY: 1, duration: 1.4, ease: "power1.in" }, 3.4)
+    .to(story, { backgroundColor: "#f2c230", color: "#0c0a09", duration: .4 }, 4.6)
+    .to(".story-kicker", { color: "#0c0a09", duration: .4 }, 4.6)
+    .to(".cheese-curtain", { opacity: 0, duration: .3 }, 5)
+    .to([".burger .grill", ".story-art .glow"], { opacity: 0, duration: .5 }, 4.6);
+
+  // 3 · CAPA POR CAPA: aparecen las capas flotando y se juntan
+  showStep(tl, 2, 5);
+  tl.to(".ingredients", { opacity: 1, duration: .4 }, 5.3);
+  Object.entries(spread).forEach(([k, [y, r]]) => {
+    tl.to(L(k), { y: y * (isMobile ? 1 : 1.15), rotation: r, opacity: 1, duration: .8 }, 5.4);
+  });
+  const order = ["bbq", "patty", "cheese", "bacon", "onion", "bun-top"];
+  ["bun-bottom", ...order].forEach((k, i) => {
+    tl.to(L(k), { y: 0, rotation: 0, duration: .7, ease: "power3.inOut" }, 6.4 + i * .35);
+  });
+  // mordida + precio
+  tl.to(".bite-holes circle", { scale: 1, stagger: .08, duration: .4, ease: "back.out(2)" }, 9.2)
+    .to(".crumbs", { opacity: 1, y: 14, duration: .4 }, 9.3)
+    .to(".price-pop", { scale: 1, rotation: -6, duration: .5, ease: "back.out(2)" }, 9.3)
+    .to({}, { duration: .6 }); // pausa antes de soltar el pin
+
+  // ingredientes encendidos según el progreso (también al rebobinar)
+  tl.eventCallback("onUpdate", () => {
+    const t = tl.time();
+    $$(".ingredients li").forEach((li) => {
+      const i = order.indexOf(li.dataset.l);
+      li.classList.toggle("on", t >= 6.4 + (i + 1) * .35 + .4);
+    });
+  });
+
+  // ESTO ES SMOKE96: titular entra por la derecha
+  gsap.from(".this-is-copy > *", { x: 60, opacity: 0, stagger: .1, duration: .9, ease: "power3.out", scrollTrigger: { trigger: ".this-is", start: "top 70%" } });
+}
