@@ -123,71 +123,27 @@
         </div>
         <ul class="ingredients" aria-label="Ingredientes de la Smoke96">
           <li data-l="bun-top">Pan</li><li data-l="onion">Aros de cebolla</li><li data-l="bacon">Tocino</li>
-          <li data-l="cheese">Queso cheddar</li><li data-l="patty">Carne</li><li data-l="bbq">Salsa BBQ</li>
+          <li data-l="cheese">Queso cheddar</li><li data-l="patty">Carne</li><li data-l="bun-bottom">Salsa BBQ</li>
         </ul>
       </div>
 
       <div class="story-art" aria-hidden="true">
         <div class="glow"></div>
-        <svg class="burger" viewBox="0 0 420 460">
-          <defs>
-            <linearGradient id="g-bun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0ad4e"/><stop offset=".55" stop-color="#cf7a26"/><stop offset="1" stop-color="#9a4f14"/></linearGradient>
-            <linearGradient id="g-bun-b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9b26a"/><stop offset="1" stop-color="#a5591a"/></linearGradient>
-            <radialGradient id="g-raw" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#e98a8c"/><stop offset=".6" stop-color="#c0464f"/><stop offset="1" stop-color="#7d2230"/></radialGradient>
-            <linearGradient id="g-patty" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b341c"/><stop offset=".5" stop-color="#4a2112"/><stop offset="1" stop-color="#2e140b"/></linearGradient>
-            <linearGradient id="g-ring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c66b"/><stop offset="1" stop-color="#b8701f"/></linearGradient>
-            <radialGradient id="g-heat" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff5a30" stop-opacity=".9"/><stop offset="1" stop-color="#ff5a30" stop-opacity="0"/></radialGradient>
-            <mask id="bite"><rect width="420" height="460" fill="#fff"/><g class="bite-holes" fill="#000"><circle cx="392" cy="150" r="44"/><circle cx="404" cy="215" r="46"/><circle cx="388" cy="282" r="42"/></g></mask>
-          </defs>
-
-          <!-- plancha -->
-          <g class="grill">
-            <ellipse class="heat" cx="210" cy="330" rx="230" ry="80" fill="url(#g-heat)"/>
-            <rect x="20" y="330" width="380" height="34" rx="10" fill="#2a2523"/>
-            <rect x="20" y="330" width="380" height="8" rx="4" fill="#4a423e"/>
-            <g class="smoke" fill="none" stroke="#efe9e1" stroke-width="5" stroke-linecap="round" opacity="0">
-              <path d="M140 300c-14-22 14-34 0-58s14-36 0-60"/><path d="M215 290c-14-22 14-34 0-58s14-36 0-60"/><path d="M290 300c-14-22 14-34 0-58s14-36 0-60"/>
-            </g>
-          </g>
-
-          <g class="assembled" mask="url(#bite)">
-            <g class="layer" data-l="bun-bottom">
-              <path d="M50 330h320q12 0 10 12-8 40-52 42H92q-44-2-52-42-2-12 10-12z" fill="url(#g-bun-b)"/>
-              <path d="M54 332h312" stroke="#f6d39a" stroke-width="4" opacity=".6"/>
-            </g>
-            <g class="layer" data-l="bbq">
-              <path d="M52 318h316q6 10-6 14-10 4-14 18-3 10-9 0-4-12-18-12H260q-10 0-12 16-2 8-8 0-4-16-16-16h-80q-12 0-14 10-3 8-8 0-4-10-16-10H70q-14 0-18-20z" fill="#5c1a12"/>
-            </g>
-            <g class="layer" data-l="patty">
-              <ellipse class="raw" cx="210" cy="250" rx="78" ry="74" fill="url(#g-raw)"/>
-              <g class="raw-marble" fill="#f4b6b6" opacity=".55"><circle cx="186" cy="226" r="6"/><circle cx="232" cy="262" r="5"/><circle cx="206" cy="290" r="4"/><circle cx="250" cy="222" r="4"/><circle cx="170" cy="270" r="5"/></g>
-              <g class="cooked" opacity="0">
-                <path d="M54 270q-6-28 24-30h264q30 2 24 30l-4 34q-4 22-30 22H88q-26 0-30-22z" fill="url(#g-patty)"/>
-                <g fill="#1d0c06" opacity=".7"><circle cx="100" cy="262" r="5"/><circle cx="160" cy="290" r="6"/><circle cx="230" cy="258" r="4"/><circle cx="300" cy="296" r="6"/><circle cx="330" cy="262" r="4"/><circle cx="200" cy="310" r="3"/></g>
-                <path d="M70 252q140-12 280 0" stroke="#8a4a26" stroke-width="5" fill="none" opacity=".7"/>
-              </g>
-            </g>
-            <g class="layer" data-l="cheese">
-              <path d="M44 236h332l-6 18q-10 8-18 2-8 26-16 2-10-6-30 4-6 40-14 2-14-6-40 0-8 30-16 0-20-4-48 4-6 22-14 0-16-6-34-2-8 36-18 0-12-8-32-2-10 14-16-2-12-10-24-6z" fill="#f2b72a"/>
-              <path d="M60 240h300" stroke="#fbd76a" stroke-width="5" stroke-linecap="round" opacity=".8"/>
-            </g>
-            <g class="layer" data-l="bacon">
-              <path d="M58 222c30-14 56 12 86 0s56-14 86 0 56 12 86 0 34-6 46 0" fill="none" stroke="#8e2f1f" stroke-width="16" stroke-linecap="round"/>
-              <path d="M62 220c30-14 56 12 86 0s56-14 86 0 56 12 86 0 34-6 42 0" fill="none" stroke="#e8a07a" stroke-width="4" stroke-linecap="round"/>
-            </g>
-            <g class="layer" data-l="onion" fill="none">
-              <path fill-rule="evenodd" fill="url(#g-ring)" stroke="#9a5a16" stroke-width="2" d="M48 200a62 24 0 1 0 124 0a62 24 0 1 0 -124 0zM78 202a32 9 0 1 0 64 0a32 9 0 1 0 -64 0z"/>
-              <path fill-rule="evenodd" fill="url(#g-ring)" stroke="#9a5a16" stroke-width="2" d="M248 200a62 24 0 1 0 124 0a62 24 0 1 0 -124 0zM278 202a32 9 0 1 0 64 0a32 9 0 1 0 -64 0z"/>
-              <path fill-rule="evenodd" fill="url(#g-ring)" stroke="#9a5a16" stroke-width="2" d="M142 194a68 24 0 1 0 136 0a68 24 0 1 0 -136 0zM172 196a38 9 0 1 0 76 0a38 9 0 1 0 -76 0z"/>
-              <g fill="#8c5114" opacity=".55"><circle cx="70" cy="196" r="3"/><circle cx="150" cy="204" r="3"/><circle cx="180" cy="182" r="3"/><circle cx="246" cy="206" r="3"/><circle cx="276" cy="186" r="3"/><circle cx="352" cy="202" r="3"/></g>
-            </g>
-            <g class="layer" data-l="bun-top">
-              <path d="M40 182q2-124 170-128 168 4 170 128 0 12-12 12H52q-12 0-12-12z" fill="url(#g-bun)"/>
-              <path d="M96 102q50-30 120-28" stroke="#fbe1b0" stroke-width="10" stroke-linecap="round" fill="none" opacity=".55"/>
-            </g>
-          </g>
-          <g class="crumbs" fill="#cf7a26" opacity="0"><circle cx="372" cy="340" r="5"/><circle cx="390" cy="360" r="3"/><circle cx="356" cy="372" r="4"/><circle cx="398" cy="330" r="3"/></g>
-        </svg>
+        <div class="stage-photos">
+          <img src="assets/smoke96/raw.webp" alt="" class="sp sp-raw">
+          <img src="assets/smoke96/sear.webp" alt="" class="sp sp-sear">
+          <img src="assets/smoke96/melt.webp" alt="" class="sp sp-melt">
+        </div>
+        <div class="stack">
+          <img src="assets/smoke96/bun-top.webp" alt="" class="layer" data-l="bun-top">
+          <img src="assets/smoke96/onion.webp" alt="" class="layer" data-l="onion">
+          <img src="assets/smoke96/bacon.webp" alt="" class="layer" data-l="bacon">
+          <img src="assets/smoke96/cheese.webp" alt="" class="layer" data-l="cheese">
+          <img src="assets/smoke96/patty.webp" alt="" class="layer" data-l="patty">
+          <img src="assets/smoke96/bun-bottom.webp" alt="" class="layer" data-l="bun-bottom">
+          <img src="assets/smoke96/burger.webp" alt="" class="final-shot fs-burger">
+          <img src="assets/smoke96/bitten.webp" alt="" class="final-shot fs-bitten">
+        </div>
         <div class="price-pop"><b>Smoke96</b><span>$7.98</span></div>
       </div>
     </div>

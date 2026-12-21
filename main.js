@@ -295,20 +295,18 @@ if (window.gsap && window.ScrollTrigger && !reduced) {
   }
 
   const story = $(".story");
-  const L = (name) => $(`.burger .layer[data-l="${name}"]`);
+  const L = (name) => $(`.stack .layer[data-l="${name}"]`);
   const steps = $$(".story-step");
-  const others = ["bun-bottom", "bbq", "cheese", "bacon", "onion", "bun-top"];
-  // posición desarmada (flotando) de cada capa
-  const spread = { "bun-top": [-150, -6], onion: [-105, 4], bacon: [-70, -3], cheese: [-36, 2], patty: [0, 0], bbq: [34, -2], "bun-bottom": [70, 3] };
+  // de abajo hacia arriba, el orden en que se arma
+  const order = ["bun-bottom", "patty", "cheese", "bacon", "onion", "bun-top"];
+  // separación (en % de su alto) de cada capa cuando flota desarmada
+  const spread = { "bun-top": -95, onion: -70, bacon: -45, cheese: -20, patty: 10, "bun-bottom": 45 };
   const isMobile = matchMedia("(max-width: 960px)").matches;
 
-  gsap.set(others.map(L), { opacity: 0 });
-  gsap.set(L("cheese"), { y: -260, rotation: -8, opacity: 0 });
-  gsap.set(L("patty"), { y: -380 });
-  gsap.set(".bite-holes circle", { scale: 0 });
+  const k2 = isMobile ? .45 : .6; // cuánto se separan las capas
+  gsap.set(".sp-raw", { opacity: 0, y: -220, scale: .8 });
   gsap.set(steps.slice(1), { opacity: 0 });
 
-  // titulares: entran palabra por palabra (40px + fundido)
   const showStep = (tl, i, at) => {
     tl.to(steps[i - 1], { opacity: 0, y: -30, duration: .5 }, at)
       .fromTo(steps[i], { opacity: 0 }, { opacity: 1, duration: .01 }, at + .3)
@@ -321,48 +319,43 @@ if (window.gsap && window.ScrollTrigger && !reduced) {
     scrollTrigger: { trigger: story, start: "top top", end: isMobile ? "+=2600" : "+=3600", pin: true, scrub: 1, anticipatePin: 1 },
   });
 
-  // 1 · PRIMERO, EL FUEGO: la bola cae, se aplasta y se dora
+  // 1 · PRIMERO, EL FUEGO: la carne cruda cae y pasa a la plancha
   tl.to(".story-art .glow", { opacity: 1, duration: .6 }, 0)
-    .to(L("patty"), { y: 0, ease: "bounce.out", duration: 1 }, 0)
-    .to([".burger .raw", ".burger .raw-marble"], { scaleY: .34, scaleX: 1.9, transformOrigin: "50% 100%", duration: .7, ease: "power3.inOut" }, 1)
-    .to([".burger .raw", ".burger .raw-marble"], { opacity: 0, duration: .5 }, 1.4)
-    .fromTo(".burger .cooked", { opacity: 0, scaleX: .85 }, { opacity: 1, scaleX: 1, duration: .6 }, 1.35)
-    .to(".burger .smoke", { opacity: .5, y: -40, duration: 1 }, 1.4)
-    .to(".burger .smoke", { opacity: 0, y: -90, duration: .6 }, 2.4);
+    .to(".sp-raw", { opacity: 1, y: 0, scale: 1, duration: 1, ease: "power3.out" }, 0)
+    .to(".sp-raw", { opacity: 0, scale: 1.08, duration: .7 }, 1.2)
+    .fromTo(".sp-sear", { opacity: 0, scale: .94 }, { opacity: 1, scale: 1, duration: .7 }, 1.2);
 
-  // 2 · QUESO QUE CHORREA: cae el cheddar y una cortina de queso pinta todo de amarillo
+  // 2 · QUESO QUE CHORREA: el cheddar se derrite y la cortina pinta todo de amarillo
   showStep(tl, 1, 2.2);
-  tl.to(L("cheese"), { opacity: 1, duration: .2 }, 2.5)
-    .to(L("cheese"), { y: 0, rotation: 0, duration: .8, ease: "power3.in" }, 2.5)
-    .fromTo(L("cheese"), { scaleY: 1 }, { scaleY: 1.12, transformOrigin: "50% 0%", duration: .5 }, 3.3)
+  tl.to(".sp-sear", { opacity: 0, duration: .7 }, 2.5)
+    .fromTo(".sp-melt", { opacity: 0, scale: 1.04 }, { opacity: 1, scale: 1, duration: .7 }, 2.5)
     .to(".cheese-curtain", { scaleY: 1, duration: 1.4, ease: "power1.in" }, 3.4)
     .to(story, { backgroundColor: "#f2c230", color: "#0c0a09", duration: .4 }, 4.6)
     .to(".story-kicker", { color: "#0c0a09", duration: .4 }, 4.6)
-    .to(".cheese-curtain", { opacity: 0, duration: .3 }, 5)
-    .to([".burger .grill", ".story-art .glow"], { opacity: 0, duration: .5 }, 4.6);
+    .to([".stage-photos", ".story-art .glow"], { opacity: 0, duration: .3 }, 4.6)
+    .to(".cheese-curtain", { opacity: 0, duration: .3 }, 5);
 
-  // 3 · CAPA POR CAPA: aparecen las capas flotando y se juntan
+  // 3 · CAPA POR CAPA: las capas aparecen flotando y se juntan de abajo hacia arriba
   showStep(tl, 2, 5);
   tl.to(".ingredients", { opacity: 1, duration: .4 }, 5.3);
-  Object.entries(spread).forEach(([k, [y, r]]) => {
-    tl.to(L(k), { y: y * (isMobile ? 1 : 1.15), rotation: r, opacity: 1, duration: .8 }, 5.4);
+  order.forEach((k, i) => {
+    tl.fromTo(L(k), { opacity: 0, yPercent: spread[k] * k2 * 1.5, rotation: i % 2 ? 3 : -3 },
+      { opacity: 1, yPercent: spread[k] * k2, duration: .8 }, 5.4 + i * .06);
+    tl.to(L(k), { yPercent: 0, rotation: 0, duration: .7, ease: "power3.inOut" }, 6.4 + i * .35);
   });
-  const order = ["bbq", "patty", "cheese", "bacon", "onion", "bun-top"];
-  ["bun-bottom", ...order].forEach((k, i) => {
-    tl.to(L(k), { y: 0, rotation: 0, duration: .7, ease: "power3.inOut" }, 6.4 + i * .35);
-  });
-  // mordida + precio
-  tl.to(".bite-holes circle", { scale: 1, stagger: .08, duration: .4, ease: "back.out(2)" }, 9.2)
-    .to(".crumbs", { opacity: 1, y: 14, duration: .4 }, 9.3)
-    .to(".price-pop", { scale: 1, rotation: -6, duration: .5, ease: "back.out(2)" }, 9.3)
+  // la foto real armada reemplaza a las capas, y luego llega la mordida
+  tl.to(".fs-burger", { opacity: 1, duration: .5 }, 8.8)
+    .to(".stack .layer", { opacity: 0, duration: .4 }, 9)
+    .to(".fs-bitten", { opacity: 1, duration: .5 }, 9.6)
+    .to(".fs-burger", { opacity: 0, duration: .4 }, 9.8)
+    .to(".price-pop", { scale: 1, rotation: -6, duration: .5, ease: "back.out(2)" }, 9.8)
     .to({}, { duration: .6 }); // pausa antes de soltar el pin
 
   // ingredientes encendidos según el progreso (también al rebobinar)
   tl.eventCallback("onUpdate", () => {
     const t = tl.time();
     $$(".ingredients li").forEach((li) => {
-      const i = order.indexOf(li.dataset.l);
-      li.classList.toggle("on", t >= 6.4 + (i + 1) * .35 + .4);
+      li.classList.toggle("on", t >= 6.4 + order.indexOf(li.dataset.l) * .35 + .4);
     });
   });
 
