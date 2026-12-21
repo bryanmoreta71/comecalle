@@ -342,12 +342,13 @@ if (window.gsap && window.ScrollTrigger && !reduced) {
   tl.fromTo(layers, { opacity: 0, yPercent: (i) => spread[order[i]] * k2 * 1.25 },
     { opacity: 1, yPercent: (i) => spread[order[i]] * k2, duration: .5 }, 5.3)
     .to(layers, { yPercent: 0, duration: .6, ease: "power4.inOut" }, 6.3);
-  // la foto real armada reemplaza a las capas, y luego llega la mordida
-  tl.to(".fs-burger", { opacity: 1, duration: .3 }, 6.8)
-    .to(layers, { opacity: 0, duration: .3 }, 7)
-    .to(".fs-bitten", { opacity: 1, duration: .4 }, 7.4)
-    .to(".fs-burger", { opacity: 0, duration: .3 }, 7.6)
-    .to(".price-pop", { scale: 1, rotation: -6, duration: .4, ease: "back.out(2)" }, 7.6)
+  // la misma hamburguesa recibe la mordida: se recorta con una máscara, sin cambiar de foto
+  const stack = $(".stack");
+  const hole = (x, y) => `radial-gradient(circle at calc(100% - 50px + ${x}) ${y}, #0000 var(--bite), #000 calc(var(--bite) + 1px))`;
+  const BITE = [hole("4%", "26%"), hole("-3%", "40%"), hole("4%", "54%")].join(", ");
+  tl.set(stack, { maskImage: BITE, webkitMaskImage: BITE, "--bite": "0px" }, 7.1)
+    .to(stack, { "--bite": () => (stack.offsetWidth - 100) * .14 + "px", duration: .3, ease: "back.out(2)" }, 7.1)
+    .to(".price-pop", { scale: 1, rotation: -6, duration: .4, ease: "back.out(2)" }, 7.3)
     .to({}, { duration: .6 }); // pausa antes de soltar el pin
 
   // ingredientes encendidos según el progreso (también al rebobinar)
